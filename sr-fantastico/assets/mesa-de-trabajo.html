@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de trabajo</title>
+<meta name="claude:search" content="Mesa de trabajo para pensar o decidir sobre una pregunta: abre con un esquema desplegable de ramas y notas, y sigue con lo fijado, las opciones o temas con sus notas, los choques, las preguntas por pensar y el cierre. Puede traer también el modo entender, el mapa de un tema: sus fundamentos, un camino por paradas en tres niveles, todas las contradicciones y lo que echaría en falta un experto, y un banco de ideas en tabla con estado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Idea de la página: una hoja de trabajo que se lee de arriba abajo, con una columna estrecha de texto y tres columnas solo donde se comparan opciones. */
+:root{
+  --papel:#f4f6f5; --hoja:#ffffff; --tinta:#16242b; --tinta-suave:#55666e; --linea:#d7dedc;
+  --acento:#0f6b6b; --acento-suave:#dcefed; --pensar:#a15c07; --pensar-suave:#fbefd9;
+  --aviso:#a3362b; --aviso-suave:#f9e3e0;
+  --f-titulo:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --f-texto:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --papel:#10181b; --hoja:#182327; --tinta:#e8efee; --tinta-suave:#9db0b3; --linea:#2c3b40;
+    --acento:#5cc4bd; --acento-suave:#143836; --pensar:#f0b45c; --pensar-suave:#3a2c12;
+    --aviso:#f08b7e; --aviso-suave:#3d1d19;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --papel:#10181b; --hoja:#182327; --tinta:#e8efee; --tinta-suave:#9db0b3; --linea:#2c3b40;
+  --acento:#5cc4bd; --acento-suave:#143836; --pensar:#f0b45c; --pensar-suave:#3a2c12;
+  --aviso:#f08b7e; --aviso-suave:#3d1d19;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-texto);font-size:16px;line-height:1.5}
+.marco{max-width:1040px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-titulo);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:30px;font-weight:700}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.suave{color:var(--tinta-suave)}
+.pequeno{font-size:13.5px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:999px;border:1px solid var(--linea);color:var(--tinta);text-decoration:none;font-weight:600;font-size:14.5px;background:var(--hoja)}
+nav a[aria-current="page"]{background:var(--acento);border-color:var(--acento);color:var(--papel)}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--pensar);outline-offset:2px}
+.aviso-maqueta{border:1px dashed var(--pensar);background:var(--pensar-suave);border-radius:10px;padding:12px 14px;font-size:14px}
+.aviso-maqueta strong{color:var(--pensar)}
+section.pantalla{display:none;flex-direction:column;gap:20px}
+section.pantalla.activa{display:flex}
+.hoja{background:var(--hoja);border:1px solid var(--linea);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.paso{display:flex;align-items:baseline;gap:10px}
+.num{font-family:var(--f-titulo);font-weight:700;color:var(--acento);font-size:14px;border:1.5px solid var(--acento);border-radius:999px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pregunta{font-family:var(--f-titulo);font-size:24px;font-weight:700;line-height:1.2;max-width:28ch}
+.cabecera-mesa{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+.modos{display:flex;gap:6px;flex-wrap:wrap}
+.modo{padding:5px 11px;border-radius:999px;border:1px solid var(--linea);font-size:13.5px;font-weight:600;color:var(--tinta-suave)}
+.modo.on{background:var(--acento-suave);border-color:var(--acento);color:var(--acento)}
+.fuentes{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.fuentes div{display:flex;gap:10px;align-items:baseline}
+.fuentes b{font-family:var(--f-titulo);font-size:20px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--acento)}
+.fila-fijado{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dato{border:1px solid var(--linea);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.barra{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.barra span.pista{flex:1;height:8px;border-radius:4px;background:var(--linea);overflow:hidden}
+.barra span.pista i{display:block;height:100%;background:var(--acento);border-radius:4px}
+.barra b{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.opciones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.opcion{border:1px solid var(--linea);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.opcion .letra{font-family:var(--f-titulo);font-weight:700;font-size:13px;color:var(--acento);letter-spacing:.04em}
+.pro,.contra{font-size:13.5px;padding-left:10px;border-left:3px solid var(--acento)}
+.contra{border-left-color:var(--aviso)}
+.tarjetas{display:flex;flex-direction:column;gap:6px}
+.tarjeta{border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:4px;background:var(--papel)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--tinta-suave)}
+.chip{padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--linea);white-space:nowrap}
+.chip.tuya{background:var(--acento-suave);border-color:var(--acento);color:var(--acento)}
+.chip.ia{background:transparent}
+.chip.nueva{background:var(--pensar-suave);border-color:var(--pensar);color:var(--pensar)}
+.puntua{border-top:1px dashed var(--linea);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.puntua div{display:flex;justify-content:space-between;gap:8px}
+.hueco{display:inline-block;min-width:46px;border-bottom:2px solid var(--pensar);height:16px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+ul.limpia{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.limpia li{font-size:14.5px;padding-left:12px;border-left:3px solid var(--linea)}
+ul.choques li{border-left-color:var(--aviso)}
+ul.pensar li{border-left-color:var(--pensar)}
+.cierre{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cierre div{border:1px solid var(--linea);border-radius:10px;padding:12px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+.cierre b{font-family:var(--f-titulo);font-size:14.5px}
+.tabla-caja{overflow-x:auto;border:1px solid var(--linea);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-size:12.5px;color:var(--tinta-suave);font-weight:600;background:var(--papel)}
+tr:last-child td{border-bottom:0}
+#tabla-banco td:last-child{white-space:nowrap}
+.etq{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--acento-suave);color:var(--acento);font-weight:600;white-space:nowrap}
+.etq.gris{background:var(--papel);color:var(--tinta-suave);border:1px solid var(--linea)}
+.estado{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--linea);white-space:nowrap}
+.estado.nueva{border-color:var(--pensar);color:var(--pensar);background:var(--pensar-suave)}
+.estado.aparcada{color:var(--tinta-suave)}
+.filtros{display:flex;gap:6px;flex-wrap:wrap}
+.filtros button{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);cursor:pointer}
+.filtros button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:var(--papel)}
+.pila{display:flex;flex-direction:column;gap:10px}
+.pila .linea{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14px}
+.pila .pista{height:14px;border-radius:7px;background:var(--linea);overflow:hidden}
+.pila .pista i{display:block;height:100%;border-radius:7px;background:var(--acento)}
+.pila .pista i.alto{background:var(--aviso)}
+.pila b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .cabecera-mesa,.fila-fijado,.opciones,.dos,.cierre{grid-template-columns:1fr}
+  h1{font-size:25px}.pregunta{font-size:21px}
+  .pila .linea{grid-template-columns:110px 1fr 40px}
+}
+.botones{display:flex;gap:6px;flex-wrap:wrap}
+.botones button{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);cursor:pointer}
+.mapa{display:grid;grid-template-columns:minmax(170px,230px) 1fr;align-items:center}
+.raiz{background:var(--acento);color:var(--papel);border-radius:14px;padding:16px;font-family:var(--f-titulo);font-weight:700;font-size:18px;line-height:1.2;display:flex;flex-direction:column;gap:8px}
+.raiz span{font-family:var(--f-texto);font-weight:600;font-size:12.5px;opacity:.85}
+.ramas{list-style:none;margin:0;padding:0 0 0 44px;position:relative;display:flex;flex-direction:column;gap:10px}
+.ramas::before{content:"";position:absolute;left:22px;top:23px;bottom:23px;border-left:2px solid var(--linea)}
+.ramas::after{content:"";position:absolute;left:0;top:50%;width:22px;border-top:2px solid var(--linea)}
+.ramas>li{position:relative}
+.ramas>li::before{content:"";position:absolute;left:-22px;top:22px;width:22px;border-top:2px solid var(--linea)}
+.rama{border:1px solid var(--linea);border-left:5px solid var(--acento);border-radius:10px;background:var(--hoja)}
+.rama.choque{border-left-color:var(--aviso)}
+.rama.piensa{border-left-color:var(--pensar)}
+.rama>summary{cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;font-family:var(--f-titulo);font-weight:700;font-size:15.5px;list-style:none}
+.rama>summary::-webkit-details-marker,.nota>summary::-webkit-details-marker{display:none}
+.rama>summary::before{content:"+";font-family:var(--f-texto);font-weight:700;color:var(--tinta-suave);width:12px;flex:none}
+.rama[open]>summary::before{content:"–"}
+.rama>summary .rt{flex:1;min-width:0}
+.cuenta{font-family:var(--f-texto);font-size:12px;font-weight:600;color:var(--tinta-suave);border:1px solid var(--linea);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.rama summary:focus-visible{outline:3px solid var(--pensar);outline-offset:2px;border-radius:8px}
+.notas{display:flex;flex-direction:column;gap:6px;padding:0 12px 12px 34px}
+.nota{border:1px solid var(--linea);border-radius:8px;background:var(--papel);font-size:13.5px}
+.nota>summary{cursor:pointer;padding:7px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+.nota>summary .nt{flex:1;min-width:140px}
+.nota>p{padding:0 10px 9px;color:var(--tinta-suave)}
+.nota>p.sin{font-style:italic}
+.linea-suelta{font-size:13.5px;padding:7px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--papel)}
+@media (max-width:760px){
+  .mapa{grid-template-columns:1fr;gap:12px}
+  .ramas{padding-left:24px}
+  .ramas::before{left:8px}
+  .ramas::after{display:none}
+  .ramas>li::before{left:-16px;width:16px}
+}
+.vistazo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vistazo div{border:1px solid var(--linea);border-radius:10px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.vistazo b{font-family:var(--f-titulo);font-size:24px;font-variant-numeric:tabular-nums;color:var(--acento)}
+.tramo{display:flex;flex-direction:column;gap:10px}
+.tramo h3 span{font-family:var(--f-texto);font-weight:500;color:var(--tinta-suave);font-size:13.5px}
+.ruta{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.parada{position:relative;font:inherit;text-align:left;border:1px solid var(--linea);border-radius:10px;background:var(--hoja);color:var(--tinta);padding:9px 8px;cursor:pointer;display:flex;flex-direction:column;gap:7px;min-width:0}
+.parada:not(:last-child)::after{content:"";position:absolute;right:-10px;top:20px;width:6px;height:6px;border-top:2px solid var(--tinta-suave);border-right:2px solid var(--tinta-suave);transform:rotate(45deg)}
+.parada[aria-pressed="true"]{border-color:var(--acento);box-shadow:inset 0 0 0 2px var(--acento)}
+.parada .pn{font-size:11.5px;font-weight:700;color:var(--acento);letter-spacing:.03em}
+.parada .pt{font-family:var(--f-titulo);font-weight:700;font-size:13px;line-height:1.2;flex:1;overflow-wrap:anywhere}
+.mini{display:grid;grid-template-columns:1fr 16px;gap:6px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--tinta-suave)}
+.mini span{height:7px;border-radius:4px;background:var(--linea);overflow:hidden}
+.mini span i{display:block;height:100%;border-radius:4px;background:var(--acento)}
+.mini.caso span i{background:var(--pensar)}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--tinta-suave)}
+.leyenda i{display:inline-block;width:18px;height:7px;border-radius:4px;margin-right:6px;background:var(--acento)}
+.leyenda i.c{background:var(--pensar)}
+.detalle{border:1.5px solid var(--acento);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.detalle[hidden]{display:none}
+.detalle .frase{font-size:16px;max-width:70ch}
+.detalle .notas{padding:0}
+.vacio{font-size:13.5px;color:var(--pensar);border:1px dashed var(--pensar);border-radius:8px;padding:8px 10px}
+.abierto{border:1.5px solid var(--aviso);background:var(--aviso-suave);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14.5px}
+.abierto a{color:var(--aviso);font-weight:700}
+@media (max-width:760px){
+  .vistazo{grid-template-columns:1fr}
+  .ruta{grid-auto-flow:row}
+  .parada:not(:last-child)::after{display:none}
+  .parada .pt{flex:none}
+}
+
+.rama.nota-tema{}
+.enfrentadas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
+.choque-que{font-weight:600}
+.fundamentos{display:flex;flex-direction:column;gap:10px}
+.fundamento{border:1px solid var(--linea);border-left:4px solid var(--acento);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fundamento h3{font-size:15.5px}
+.fundamento p.f{font-size:14.5px}
+ul.experto li{border-left-color:var(--tinta-suave)}
+ul.experto li b{display:block}
+.pasos-como{margin:0;padding-left:20px;font-size:13.5px;display:flex;flex-direction:column;gap:3px}
+.chip.fuera{border-style:dashed;color:var(--tinta-suave)}
+.nota p.texto{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<!--
+  PLANTILLA DE LA MESA DE TRABAJO · skill sr-fantastico
+  El agente NO toca nada de esta página salvo el bloque <script id="datos"> de abajo.
+  Cómo se rellena: references/datos.md de la skill.
+-->
+<script id="datos" type="application/json">{
+ "titulo": "Mesa de trabajo: mi especialización",
+ "fecha": "18 dic 2026",
+ "de_donde": "Ejemplo hecho a mano el 18 dic con tus tarjetas reales de Heptabase. Cinco tarjetas leídas enteras y el resto por el título; sin cruzar el vault ni ALEIX·OS.",
+ "mesa": {
+  "pide": "«mesa de trabajo: mi especialización»",
+  "pregunta": "¿Qué especialización elijo para un negocio premium, rentable y alineado con mis fortalezas?",
+  "modo": "decidir",
+  "fuentes": [
+   {
+    "n": "59",
+    "t": "tarjetas de tu proyecto «definir idea»"
+   },
+   {
+    "n": "1",
+    "t": "mapa tuyo, montado el 30 nov"
+   },
+   {
+    "n": "16",
+    "t": "tarjetas nuevas desde el 14 dic que no están en ese mapa"
+   }
+  ],
+  "fijado": [
+   {
+    "titulo": "Tus criterios y su peso",
+    "barras": [
+     {
+      "t": "Mercado",
+      "v": 47
+     },
+     {
+      "t": "Motivación",
+      "v": 38
+     },
+     {
+      "t": "Facilidad",
+      "v": 15
+     }
+    ],
+    "texto": "«Deben orientar el análisis, pero no sustituir la evidencia comercial.»",
+    "notas": [
+     {
+      "t": "Tus criterios y su peso",
+      "fecha": "30 nov",
+      "origen": "tuya",
+      "texto": "Mercado 47 %, motivación 38 %, facilidad 15 %."
+     }
+    ]
+   },
+   {
+    "titulo": "Tu situación",
+    "texto": "«Tengo aproximadamente tres meses de margen financiero.» «No puedo dedicar seis meses a investigar una especialización sin vender.»",
+    "duda": "Escrito el 30 nov. ¿Sigue siendo así?",
+    "notas": [
+     {
+      "t": "Tu situación",
+      "fecha": "30 nov",
+      "origen": "tuya"
+     }
+    ]
+   },
+   {
+    "titulo": "Lo que ya has vendido",
+    "texto": "Un proyecto de 7.500 € para un líder de InCruises. Es tu primera evidencia comercial y cae en la opción B.",
+    "notas": [
+     {
+      "t": "Mi primera evidencia comercial: 7.500 €",
+      "fecha": "30 nov",
+      "origen": "tuya"
+     }
+    ]
+   }
+  ],
+  "bloques_titulo": "Tus tres opciones, con lo que dicen tus notas",
+  "bloques": [
+   {
+    "etiqueta": "Opción A",
+    "titulo": "Transformación digital y optimización de empresas",
+    "pro": "«Mercado potencialmente amplio, problemas empresariales claros.»",
+    "contra": "«Menor conexión con mis motivaciones creativas.»",
+    "puntuar": [
+     "Mercado",
+     "Motivación",
+     "Facilidad"
+    ],
+    "notas": [
+     {
+      "t": "Consultoría de transformación digital y experiencia de cliente",
+      "fecha": "17 dic",
+      "origen": "tuya",
+      "nueva": true
+     },
+     {
+      "t": "Qué problemas resuelve ordenar los procesos de una empresa",
+      "fecha": "30 nov",
+      "origen": "pegado"
+     }
+    ]
+   },
+   {
+    "etiqueta": "Opción B",
+    "titulo": "Soluciones de IA para un sector concreto",
+    "pro": "«Ya he vendido este tipo de proyectos.»",
+    "contra": "«No disfruto especialmente de ejecutar automatizaciones convencionales.»",
+    "puntuar": [
+     "Mercado",
+     "Motivación",
+     "Facilidad"
+    ],
+    "notas": [
+     {
+      "t": "Servicios de captación: reactivar clientes y agendar reuniones B2B",
+      "fecha": "17 dic",
+      "origen": "pegado",
+      "nueva": true
+     },
+     {
+      "t": "Mercado de la formación en España: veredicto",
+      "fecha": "14 dic",
+      "origen": "ia",
+      "nueva": true
+     },
+     {
+      "t": "Mi primera evidencia comercial: 7.500 €",
+      "fecha": "30 nov",
+      "origen": "tuya"
+     }
+    ]
+   },
+   {
+    "etiqueta": "Opción C",
+    "titulo": "Arquitectura de experiencias para comunidades",
+    "pro": "«Es la que más conecta con mis habilidades y motivaciones.»",
+    "contra": "«Desconozco si existe suficiente demanda dispuesta a pagar precios premium.»",
+    "puntuar": [
+     "Mercado",
+     "Motivación",
+     "Facilidad"
+    ],
+    "notas": [
+     {
+      "t": "Qué se descartó de verdad",
+      "fecha": "14 dic",
+      "origen": "ia",
+      "nueva": true
+     },
+     {
+      "t": "Comunidades privadas, clubes sociales y educación de élite",
+      "fecha": "14 dic",
+      "origen": "ia",
+      "nueva": true
+     },
+     {
+      "t": "Formación y comunidad: no son el mismo mercado",
+      "fecha": "14 dic",
+      "origen": "ia",
+      "nueva": true
+     }
+    ]
+   }
+  ],
+  "choques": [
+   "Tus opciones del 30 nov son A, B y C. Tu nota del 13 dic baraja otras cuatro: formación privada, comunidades, eventos y onboarding. No son la misma lista.",
+   "Una respuesta de IA del 14 dic dice que las comunidades para creadores «sí se descartaron» y que el onboarding para empresas «nunca se descartó, se quedó sin probar».",
+   "En la opción C falta el dato que tú mismo pides: si hay demanda que pague precio premium.",
+   "De las 16 tarjetas nuevas, al menos 12 son respuestas de una IA. Escritas por ti hay pocas."
+  ],
+  "piensa": [
+   "¿Cada una de las cuatro del 13 dic es una versión de A, B o C, o hay una opción nueva?",
+   "¿Qué dato concreto te haría descartar la C?",
+   "Con tres meses de margen, ¿qué puedes vender en enero con cada opción?"
+  ],
+  "cierre": [
+   {
+    "t": "Lo que decidas",
+    "d": "Una nota de decisión en tu vault, con su porqué."
+   },
+   {
+    "t": "Lo que haya que hacer",
+    "d": "Tareas en ALEIX·OS, con su lista."
+   },
+   {
+    "t": "Las ideas usadas",
+    "d": "Cambian de estado en el banco: elegida o descartada."
+   }
+  ]
+ },
+ "tema": {
+  "pide": "«mapa del tema: negocio digital»",
+  "titulo": "De la idea al negocio: el camino entero, de un vistazo",
+  "vistazo": [
+   {
+    "n": "37 + 23",
+    "t": "Tramo 1: 37 notas aprendidas y 23 de tu caso"
+   },
+   {
+    "n": "25 + 1",
+    "t": "Tramo 2: 25 notas aprendidas y 1 de tu caso, el texto de tu landing"
+   },
+   {
+    "n": "7 + 16",
+    "t": "Tu decisión abierta: 7 notas en la pizarra y 16 nuevas fuera de ella"
+   }
+  ],
+  "tramos": [
+   {
+    "titulo": "Tramo 1 · Decidir la idea",
+    "sub": "tus 8 pasos, de la ventaja injusta al compromiso de 90 días",
+    "paradas": [
+     {
+      "n": "Paso 1",
+      "t": "Tu ventaja injusta",
+      "f": "Encontrar tu habilidad y un mercado cercano con un problema por el que ya pagan.",
+      "a": [
+       "Preguntas para encontrar la habilidad",
+       "¿Público o problema?",
+       "Cómo encontrar la idea: elegir un mercado cercano y un problema por el que ya pagan",
+       "El gusto por un trabajo crece al dominarlo: qué puedo probar barato este mes (PDF)"
+      ],
+      "c": [
+       "Mi caso: mi experiencia y mis habilidades",
+       [
+        "Diferenciación",
+        "ejercicio por hacer"
+       ],
+       [
+        "Ventaja injusta",
+        "ejercicio por hacer"
+       ],
+       [
+        "Tipos de ventaja injusta para entrar en un sector",
+        "ejercicio por hacer"
+       ],
+       [
+        "Método",
+        "ejercicio por hacer"
+       ],
+       [
+        "¿Para qué crear un método, entonces?",
+        "ejercicio por hacer"
+       ],
+       [
+        "Competencia y referentes",
+        "ejercicio por hacer"
+       ],
+       [
+        "Community hackers",
+        "ejercicio por hacer"
+       ],
+       [
+        "Problemas",
+        "ejercicio por hacer"
+       ],
+       [
+        "Querer monetizar",
+        "ejercicio por hacer"
+       ]
+      ]
+     },
+     {
+      "n": "Pasos 2 y 3",
+      "t": "Mercado y público",
+      "f": "Empezar por B2B, con un rol y un momento de dolor. El nicho es una cabeza de playa, no un matrimonio.",
+      "a": [
+       "Por qué B2B encaja para empezar",
+       "Dónde buscar oportunidades: un rol y un momento de dolor",
+       "La teoría de las manzanas: el grado de especialización",
+       "Cabeza de playa",
+       "Elegir un nicho no es un matrimonio: es una cabeza de playa",
+       "Niveles para profundizar en los avatares",
+       "Método para validar la apuesta razonable",
+       "Plantilla de avatar de cliente",
+       "24 preguntas para definir tu cliente ideal (PDF)"
+      ],
+      "c": [
+       "¿Los públicos del paso 2 van dentro del mercado del paso 1?",
+       "Operaciones paga mejor el ticket inicial; Marketing, la recurrencia mensual",
+       "Dos mercados completamente distintos a nivel comercial",
+       "Avatar"
+      ]
+     },
+     {
+      "n": "Paso 4",
+      "t": "Definir el problema",
+      "f": "Puntuar los problemas con seis criterios: «urgente» no es «dramático» y «gente con dinero» no es «presupuesto».",
+      "a": [
+       "Niveles para priorizar los mejores problemas",
+       "En qué problemas enfocarse",
+       "Véndeles lo que quieren, entrégales lo que necesitan",
+       "Ser especialista en una solución concreta",
+       "«Urgente» no es «dramático», y «gente con dinero» no es «presupuesto»",
+       "El filtro de los seis criterios para puntuar una idea"
+      ],
+      "c": [
+       "Mis problemas candidatos por línea de servicio, y el problema raíz",
+       "Qué problemas resuelve ordenar los procesos de una empresa"
+      ]
+     },
+     {
+      "n": "Paso 5",
+      "t": "Origen y cafecitos",
+      "f": "Hablar con gente del sector para entender al cliente.",
+      "a": [
+       "Validar",
+       "Hablar con gente del sector",
+       "Entender al cliente"
+      ],
+      "c": [
+       "¿Cómo sé qué voy a vender si aún estoy validando el problema?"
+      ]
+     },
+     {
+      "n": "Paso 6",
+      "t": "Validar vendiendo",
+      "f": "Dos semanas, una oferta, cinco conversaciones: validar con un piloto de pago, sin construir producto.",
+      "a": [
+       "La prueba: dos semanas, una oferta, cinco conversaciones",
+       "Validar sin construir producto: un piloto de pago",
+       "Recomendación práctica y objetivo de los próximos 30 días",
+       "Formatos para empezar, la regla de los 30 días y las señales de acierto",
+       "Índice de la clase «Cómo vender tu primer servicio de IA»",
+       "Clase: cómo vender tu primer servicio de IA (PDF)"
+      ],
+      "c": [
+       "Mi primera evidencia comercial: 7.500 € para un líder de InCruises"
+      ]
+     },
+     {
+      "n": "Paso 7",
+      "t": "Posicionamiento",
+      "f": "Se descubre, no se inventa. Tres ejes (perfil, transformación, momento) y una fórmula: ayudo a quién, a pasar de qué a qué, con qué mecanismo.",
+      "a": [
+       "El posicionamiento se descubre, no se inventa",
+       "3 ejes de especialización: perfil, transformación y momento",
+       "Fórmula: ayudo a quién, a pasar de qué a qué, con qué mecanismo",
+       "Modelo mental: la skill se vende mejor atada a una motivación primaria",
+       "Hablar de lo que duele y no de lo que hacemos",
+       "Errores a evitar al definir el posicionamiento",
+       "Céntrate en aportar valor"
+      ],
+      "c": [
+       "En mi posicionamiento",
+       "Servicio",
+       [
+        "(tarjeta sin título)",
+        "sin título"
+       ],
+       [
+        "(tarjeta sin título)",
+        "sin título"
+       ]
+      ]
+     },
+     {
+      "n": "Paso 8",
+      "t": "Compromiso de 90 días",
+      "f": "Sostener la apuesta durante 90 días.",
+      "a": [
+       "La afirmación de los gurús se cumple o se rompe según el contexto",
+       "Si te montas un segundo negocio que no te requiera tiempo"
+      ],
+      "c": [
+       "Hoja de ruta estratégica: mi ecosistema de negocios en tres fases (imagen)"
+      ]
+     }
+    ]
+   },
+   {
+    "titulo": "Tramo 2 · Llevarla a la práctica",
+    "sub": "lo que viene después de posicionarte",
+    "paradas": [
+     {
+      "n": "1",
+      "t": "Analizar la competencia",
+      "f": "Cómo analizar a los competidores, y qué hacer si no encuentras ninguno o hay demasiados.",
+      "a": [
+       "Cómo analizar competidores",
+       "Preguntas para analizar a los competidores",
+       "Qué hacer si no encuentro competidores, o si hay demasiados"
+      ],
+      "c": []
+     },
+     {
+      "n": "2",
+      "t": "Oferta y servicio",
+      "f": "La oferta pesa más que el mensaje y que el texto. Valor es beneficio percibido menos coste percibido.",
+      "a": [
+       "Principio: oferta > mensaje > copy",
+       "Truco: ofrecerlo gratis hasta que el avatar esté en el nivel de consciencia correcto",
+       "Demostrar el resultado: 1 a 3 métricas acordadas antes de empezar",
+       "Responsabilidades y límites del servicio",
+       "Oferta irresistible: qué es, qué lleva y por qué es crucial",
+       "Ticket alto: los 10 motivos de compra B2B y el cliente soñado",
+       "Valor = beneficio percibido − coste percibido",
+       "Qué es la promesa de un negocio y de dónde sale (PDF)"
+      ],
+      "c": []
+     },
+     {
+      "n": "3",
+      "t": "Escaparate: web y LinkedIn",
+      "f": "La web es una credencial, no trae clientes. LinkedIn es tu landing, no tu canal.",
+      "a": [
+       "La web como credencial: una página, cuatro respuestas y el precio publicado",
+       "El LinkedIn es mi landing, no mi canal",
+       "No publicar contenido, sí un artefacto a la semana",
+       "8 checks de SEO al publicar una landing (PDF)",
+       "Ganar seguidores en LinkedIn (PDF)"
+      ],
+      "c": [
+       "Texto de mi landing inicial: que tu empresa produzca más con menos trabajo manual"
+      ]
+     },
+     {
+      "n": "4",
+      "t": "Publicidad",
+      "f": "Interrupción o intención, según lo que vendas. En Google, anuncios antes que posicionamiento.",
+      "a": [
+       "Publicidad de interrupción y de intención: cuándo usar cada una",
+       "Publicidad local, reseñas de Google y las listas en Meta",
+       "Publicidad en Google: por qué SEM antes que SEO"
+      ],
+      "c": []
+     },
+     {
+      "n": "5",
+      "t": "Entrega y prueba social",
+      "f": "Diseñar de la compra a la despedida para que el cliente consiga el resultado; los resultados traen referidos.",
+      "a": [
+       "La entrega: de la compra al offboarding",
+       "Onboarding mínimo para el primer cliente",
+       "Cómo hacer buenos testimoniales",
+       "Prueba social y referidos"
+      ],
+      "c": []
+     },
+     {
+      "n": "6",
+      "t": "Revisar el negocio",
+      "f": "Un parón cada mes para preguntar, y 4 o 5 indicadores apuntados a mano cada día.",
+      "a": [
+       "El parón de cada mes para preguntar a clientes y a quienes no compraron",
+       "4 o 5 indicadores clave apuntados a mano cada día"
+      ],
+      "c": []
+     }
+    ]
+   }
+  ],
+  "abierto": "¿Qué especialización elijo?",
+  "observaciones": [
+   "El tramo 2 es casi todo aprendido: de 26 notas, solo una es de tu caso.",
+   "En el paso 7, tu frase y tu servicio, hay 4 tarjetas tuyas y 2 no tienen título.",
+   "En el paso 1, 9 de tus 10 tarjetas están dentro de «Hacer el ejercicio»."
+  ]
+ },
+ "banco": {
+  "filas": [
+   {
+    "idea": "Canal grabado en casa: voz en off, escenas mudas y reflexiones sobre humanidad",
+    "de": "proyecto-marca-personal-youtube",
+    "estado": "aparcada",
+    "entro": "17 dic"
+   },
+   {
+    "idea": "Un alter ego de humor seco para el canal: ventajas y riesgos",
+    "de": "proyecto-marca-personal-youtube",
+    "estado": "aparcada",
+    "entro": "17 dic"
+   },
+   {
+    "idea": "Terminar siendo una consultoría de transformación digital y experiencia de cliente",
+    "de": "proyecto-definir-idea",
+    "estado": "nueva",
+    "entro": "17 dic"
+   },
+   {
+    "idea": "Debería ir por el nicho de… (formación privada, comunidades, eventos, onboarding)",
+    "de": "proyecto-definir-idea",
+    "estado": "nueva",
+    "entro": "14 dic"
+   },
+   {
+    "idea": "El golpe · cada negocio como una película de atracos",
+    "de": "proyecto-marca-personal-youtube",
+    "estado": "aparcada",
+    "entro": "27 oct"
+   }
+  ]
+ }
+}</script>
+<div class="marco">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <p class="suave pequeno" id="fecha"></p>
+    <h1 id="titulo"></h1>
+    <nav aria-label="Pantallas" id="nav"></nav>
+  </header>
+  <div class="aviso-maqueta" id="de-donde" hidden></div>
+
+  <section class="pantalla" id="v-mesa">
+    <div class="hoja">
+      <div class="cabecera-mesa">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <p class="suave pequeno" id="m-pide"></p>
+          <p class="pregunta" id="m-pregunta"></p>
+          <div class="modos" aria-label="Modo de la mesa" id="m-modos"></div>
+        </div>
+        <div class="fuentes" id="m-fuentes"><h3>De dónde sale esta mesa</h3></div>
+      </div>
+    </div>
+    <div class="hoja">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+        <h2>Primero, el esquema</h2>
+        <div class="botones"><button type="button" id="abre-todo">Desplegar todo</button><button type="button" id="pliega-todo">Plegar todo</button></div>
+      </div>
+      <p class="suave pequeno" style="max-width:72ch">El mapa entero con las notas plegadas. Tocas una rama y salen sus notas por el título; tocas una nota y se abre su texto. Debajo sigue el detalle de cada parte.</p>
+      <div class="mapa"><div class="raiz" id="m-raiz"></div><ul class="ramas" id="m-ramas"></ul></div>
+    </div>
+    <div class="hoja" id="h-fijado">
+      <div class="paso"><span class="num">1</span><h2>Lo que ya tienes fijado</h2></div>
+      <p class="suave pequeno">Para no volver a discutirlo. Si algo ha cambiado, se cambia aquí primero.</p>
+      <div class="fila-fijado" id="m-fijado"></div>
+    </div>
+    <div class="hoja">
+      <div class="paso"><span class="num">2</span><h2 id="m-bloques-t"></h2></div>
+      <div class="opciones" id="m-bloques"></div>
+      <p class="pequeno suave" id="m-puntuar-nota" hidden>Las rayas vacías son tuyas: el agente te pone delante el material y los criterios, y la nota la pones tú.</p>
+    </div>
+    <div class="dos">
+      <div class="hoja"><div class="paso"><span class="num">3</span><h2>Choques y huecos</h2></div><ul class="limpia choques" id="m-choques"></ul></div>
+      <div class="hoja"><div class="paso"><span class="num">4</span><h2>Lo que te toca pensar</h2></div><p class="pequeno suave">Preguntas, no respuestas: el agente no contesta por ti.</p><ul class="limpia pensar" id="m-piensa"></ul></div>
+    </div>
+    <div class="hoja">
+      <div class="paso"><span class="num">5</span><h2>Al cerrar la sesión, cada cosa vuelve a su sitio</h2></div>
+      <div class="cierre" id="m-cierre"></div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="v-tema">
+    <div class="hoja">
+      <p class="suave pequeno" id="t-pide"></p>
+      <p class="pregunta" style="max-width:34ch" id="t-titulo"></p>
+      <div class="modos" aria-label="Modo" id="t-modos"></div>
+      <div class="vistazo" id="t-vistazo"></div>
+    </div>
+    <div class="hoja" id="t-fund-h" hidden>
+      <h2>Los fundamentos del tema</h2>
+      <p class="suave pequeno" style="max-width:72ch">Lo que hay que entender para que lo demás encaje, cada uno con las notas de las que sale. Todos, sin tope.</p>
+      <div class="fundamentos" id="t-fund"></div>
+    </div>
+    <div class="hoja">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+        <h2>El camino</h2>
+        <div class="leyenda"><span><i></i>lo aprendido</span><span><i class="c"></i>tu caso</span></div>
+      </div>
+      <p class="suave pequeno" style="max-width:72ch">Tres niveles. Primero el camino con sus paradas. Tocas una parada y ves su idea en una frase y sus notas por el título. Tocas una nota y se abre entera.</p>
+      <div id="tramos" style="display:flex;flex-direction:column;gap:18px"></div>
+      <div class="abierto" id="t-abierto" hidden><span><strong>Lo que tienes abierto en este camino:</strong> <span id="t-abierto-t"></span></span><a href="#mesa" id="t-abierto-a">Abrir su mesa</a></div>
+    </div>
+    <div class="dos">
+      <div class="hoja" id="t-choques-h"><h2>Choques y huecos</h2><p class="suave pequeno">Todas las contradicciones entre tus notas, con las notas que chocan una al lado de la otra.</p><ul class="limpia choques" id="t-choques"></ul></div>
+      <div class="hoja" id="t-experto-h"><h2>Lo que echaría en falta un experto</h2><p class="suave pequeno"><span class="chip fuera">de fuera, no de tus notas</span> Hasta cinco, cada uno con su porqué.</p><ul class="limpia experto" id="t-experto"></ul></div>
+    </div>
+    <div class="hoja" id="t-obs-h"><h2>Lo que el mapa enseña sin leer nada</h2><ul class="limpia pensar" id="t-obs"></ul></div>
+  </section>
+
+  <section class="pantalla" id="v-banco">
+    <div class="hoja">
+      <h2>El banco de ideas</h2>
+      <p class="suave pequeno" style="max-width:68ch">La tabla de la etiqueta «idea». Cada idea sigue además en su proyecto o área.</p>
+      <div class="filtros" role="group" aria-label="Filtrar por de quién es" id="b-filtros"></div>
+      <div class="tabla-caja"><table id="tabla-banco"><thead><tr><th>Idea</th><th>De quién es</th><th>Estado</th><th>Entró</th></tr></thead><tbody></tbody></table></div>
+      <p class="pequeno suave">Estados: nueva, en incubación, elegida, descartada y aparcada con su proyecto.</p>
+    </div>
+  </section>
+</div>
+<script>
+{
+const D=JSON.parse(document.getElementById("datos").textContent);
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+const ORIGEN={tuya:"tuya",ia:"de una IA",pegado:"texto pegado"};
+const MODOS=["pensar","decidir","planificar","producir","entender"];
+const ESTADOS={nueva:"Nueva","en incubación":"En incubación",elegida:"Elegida",descartada:"Descartada",aparcada:"Aparcada con su proyecto"};
+function nota(n){
+  const d=el("details","nota"),s=el("summary");
+  s.appendChild(el("span","nt",n.t));
+  if(n.nueva)s.appendChild(el("span","chip nueva","nueva"+(n.fecha?" · "+n.fecha:"")));
+  else if(n.fecha)s.appendChild(el("span",null,n.fecha));
+  if(n.origen)s.appendChild(el("span","chip "+(n.origen==="tuya"?"tuya":"ia"),ORIGEN[n.origen]||n.origen));
+  d.appendChild(s);
+  d.appendChild(n.texto?el("p","texto",n.texto):el("p","sin","Sin texto: ábrela en su sitio"+(n.donde?" ("+n.donde+")":"")+"."));
+  return d;
+}
+function rama(titulo,cuenta,hijos,clase){
+  const li=el("li"),d=el("details","rama"+(clase?" "+clase:"")),s=el("summary"),c=el("div","notas");
+  s.appendChild(el("span","rt",titulo));s.appendChild(el("span","cuenta",cuenta));d.appendChild(s);
+  hijos.forEach(h=>c.appendChild(h));d.appendChild(c);li.appendChild(d);return li;
+}
+const suelta=t=>el("div","linea-suelta",typeof t==="string"?t:t.que);
+function choque(c){
+  const li=el("li");
+  if(typeof c==="string"){li.textContent=c;return li;}
+  li.appendChild(el("span","choque-que",c.que));
+  if((c.notas||[]).length){const g=el("div","enfrentadas");c.notas.forEach(n=>g.appendChild(nota(n)));li.appendChild(g);}
+  return li;
+}
+const vistas=[];
+$("titulo").textContent=D.titulo||"Mesa de trabajo";document.title=D.titulo||"Mesa de trabajo";
+$("fecha").textContent=D.fecha||"";
+if(D.de_donde){$("de-donde").hidden=false;$("de-donde").textContent=D.de_donde;}
+
+const M=D.mesa;
+if(M){
+  vistas.push(["mesa","La mesa de trabajo"]);
+  $("m-pide").textContent=M.pide?"Mesa que pediste: "+M.pide:"";
+  $("m-pregunta").textContent=M.pregunta;
+  MODOS.forEach(m=>$("m-modos").appendChild(el("span","modo"+(m===M.modo?" on":""),m[0].toUpperCase()+m.slice(1))));
+  (M.fuentes||[]).forEach(f=>{const d=el("div");d.appendChild(el("b",null,f.n));d.appendChild(el("span",null,f.t));$("m-fuentes").appendChild(d);});
+  const bl=M.bloques||[];
+  const r=$("m-raiz");r.textContent=M.raiz||M.pregunta;r.appendChild(el("span",null,"Modo "+M.modo+" · "+(bl.length+3)+" ramas"));
+  const fijadas=(M.fijado||[]).flatMap(f=>f.notas||[]);
+  if(fijadas.length)$("m-ramas").appendChild(rama("Lo que ya tienes fijado",fijadas.length+" notas",fijadas.map(nota)));
+  bl.forEach(b=>$("m-ramas").appendChild(rama((b.etiqueta?b.etiqueta+" · ":"")+b.titulo,(b.notas||[]).length+" notas",(b.notas||[]).map(nota))));
+  $("m-ramas").appendChild(rama("Choques y huecos",String((M.choques||[]).length),(M.choques||[]).map(suelta),"choque"));
+  $("m-ramas").appendChild(rama("Lo que te toca pensar",(M.piensa||[]).length+" preguntas",(M.piensa||[]).map(suelta),"piensa"));
+  if(!(M.fijado||[]).length)$("h-fijado").hidden=true;
+  (M.fijado||[]).forEach(f=>{
+    const d=el("div","dato");d.appendChild(el("h3",null,f.titulo));
+    (f.barras||[]).forEach(b=>{const x=el("div","barra"),n=el("span",null,b.t),p=el("span","pista"),i=el("i");n.style.minWidth="92px";i.style.width=Math.max(0,Math.min(100,b.v))+"%";p.appendChild(i);x.appendChild(n);x.appendChild(p);x.appendChild(el("b",null,b.v+" %"));d.appendChild(x);});
+    if(f.texto)d.appendChild(el("p","pequeno",f.texto));
+    if(f.duda){const q=el("p","pequeno",f.duda);q.style.color="var(--pensar)";d.appendChild(q);}
+    $("m-fijado").appendChild(d);
+  });
+  $("m-bloques-t").textContent=M.bloques_titulo||"Los temas, con lo que dicen tus notas";
+  let hayPuntuar=false;
+  bl.forEach(b=>{
+    const o=el("div","opcion");
+    if(b.etiqueta)o.appendChild(el("span","letra",b.etiqueta.toUpperCase()));
+    o.appendChild(el("h3",null,b.titulo));
+    if(b.prioridad||b.tiempo){const m=el("div","meta");if(b.prioridad)m.appendChild(el("span","chip tuya","prioridad "+b.prioridad));if(b.tiempo)m.appendChild(el("span","chip",b.tiempo));o.appendChild(m);}
+    if((b.pasos||[]).length){const ol=el("ol","pasos-como");b.pasos.forEach(x=>ol.appendChild(el("li",null,x)));o.appendChild(ol);}
+    if(b.pro)o.appendChild(el("p","pro",b.pro));
+    if(b.contra)o.appendChild(el("p","contra",b.contra));
+    const t=el("div","tarjetas");
+    (b.notas||[]).forEach(n=>{const c=el("div","tarjeta",n.t),m=el("div","meta");
+      if(n.nueva)m.appendChild(el("span","chip nueva","nueva"+(n.fecha?" · "+n.fecha:"")));else if(n.fecha)m.appendChild(el("span",null,n.fecha));
+      if(n.origen)m.appendChild(el("span","chip "+(n.origen==="tuya"?"tuya":"ia"),ORIGEN[n.origen]||n.origen));
+      c.appendChild(m);t.appendChild(c);});
+    o.appendChild(t);
+    if((b.puntuar||[]).length){hayPuntuar=true;const p=el("div","puntua");b.puntuar.forEach(k=>{const d=el("div");d.appendChild(el("span",null,k));d.appendChild(el("span","hueco"));p.appendChild(d);});o.appendChild(p);}
+    $("m-bloques").appendChild(o);
+  });
+  $("m-puntuar-nota").hidden=!hayPuntuar;
+  (M.choques||[]).forEach(c=>$("m-choques").appendChild(choque(c)));
+  (M.piensa||[]).forEach(c=>$("m-piensa").appendChild(el("li",null,c)));
+  (M.cierre||[]).forEach(c=>{const d=el("div");d.appendChild(el("b",null,c.t));d.appendChild(el("span",null,c.d));$("m-cierre").appendChild(d);});
+}
+
+const T=D.tema;
+if(T){
+  vistas.push(["tema","Entender: el mapa del tema"]);
+  MODOS.forEach(m=>$("t-modos").appendChild(el("span","modo"+(m==="entender"?" on":""),m[0].toUpperCase()+m.slice(1))));
+  if((T.fundamentos||[]).length){$("t-fund-h").hidden=false;T.fundamentos.forEach(f=>{
+    const d=el("div","fundamento");d.appendChild(el("h3",null,f.t));if(f.f)d.appendChild(el("p","f",f.f));
+    if((f.notas||[]).length){const c=el("div","notas");f.notas.forEach(n=>c.appendChild(nota(typeof n==="string"?{t:n}:n)));d.appendChild(c);}
+    $("t-fund").appendChild(d);});}
+  if((T.choques||[]).length)T.choques.forEach(c=>$("t-choques").appendChild(choque(c)));else $("t-choques").appendChild(el("li",null,"Ninguna contradicción entre tus notas de este tema."));
+  if((T.experto||[]).length)T.experto.slice(0,5).forEach(x=>{const li=el("li");li.appendChild(el("b",null,x.t));if(x.porque)li.appendChild(el("span",null,x.porque));$("t-experto").appendChild(li);});else $("t-experto-h").hidden=true;
+  $("t-pide").textContent=T.pide?"Mapa que pediste: "+T.pide:"";
+  $("t-titulo").textContent=T.titulo;
+  (T.vistazo||[]).forEach(v=>{const d=el("div");d.appendChild(el("b",null,v.n));d.appendChild(el("span",null,v.t));$("t-vistazo").appendChild(d);});
+  if(T.abierto){$("t-abierto").hidden=false;$("t-abierto-t").textContent=T.abierto;if(!M)$("t-abierto-a").hidden=true;}
+  if((T.observaciones||[]).length)T.observaciones.forEach(o=>$("t-obs").appendChild(el("li",null,o)));else $("t-obs-h").hidden=true;
+  let elegida="0-0";
+  const caja=$("tramos");
+  const comoNota=n=>Array.isArray(n)?{t:n[0],etq:n[1]}:(typeof n==="string"?{t:n}:n);
+  function lista(titulo,notas,vacio){
+    const col=el("div"),caj=el("div","notas");
+    col.style.cssText="display:flex;flex-direction:column;gap:8px;min-width:0";col.appendChild(el("h3",null,titulo+" · "+notas.length));
+    if(!notas.length){col.appendChild(el("div","vacio",vacio));return col;}
+    notas.map(comoNota).forEach(n=>{
+      const d=nota(n);
+      if(n.etq)d.querySelector("summary").appendChild(el("span","chip nueva",n.etq));
+      caj.appendChild(d);
+    });
+    col.appendChild(caj);return col;
+  }
+  function pinta(){
+    caja.textContent="";
+    (T.tramos||[]).forEach((tr,i)=>{
+      const bloque=el("div","tramo"),h=el("h3",null,tr.titulo+" "),ruta=el("div","ruta"),det=el("div","detalle");
+      if(tr.sub)h.appendChild(el("span",null,"· "+tr.sub));bloque.appendChild(h);det.hidden=true;
+      tr.paradas.forEach((p,j)=>{
+        const id=i+"-"+j,b=el("button","parada");b.type="button";b.setAttribute("aria-pressed",id===elegida?"true":"false");
+        b.appendChild(el("span","pn",p.n));b.appendChild(el("span","pt",p.t));
+        [["",(p.a||[]).length],[" caso",(p.c||[]).length]].forEach(m=>{
+          const f=el("span","mini"+m[0]),pista=el("span"),r=el("i");r.style.width=Math.min(100,m[1]*10)+"%";
+          pista.appendChild(r);f.appendChild(pista);f.appendChild(el("b",null,String(m[1])));b.appendChild(f);
+        });
+        b.addEventListener("click",()=>{elegida=id;pinta();});
+        ruta.appendChild(b);
+        if(id===elegida){
+          det.hidden=false;
+          det.appendChild(el("h3",null,p.n+" · "+p.t));det.appendChild(el("p","frase",p.f));
+          const dos=el("div","dos");
+          dos.appendChild(lista("Lo aprendido",p.a||[],"Aquí no hay nada aprendido todavía."));
+          dos.appendChild(lista("Tu caso",p.c||[],"Aquí no hay ninguna nota de tu caso todavía."));
+          det.appendChild(dos);
+        }
+      });
+      bloque.appendChild(ruta);bloque.appendChild(det);caja.appendChild(bloque);
+    });
+  }
+  pinta();
+}
+
+const B=D.banco;
+if(B){
+  vistas.push(["banco","El banco de ideas"]);
+  const tb=$("tabla-banco").querySelector("tbody");
+  (B.filas||[]).forEach(f=>{
+    const tr=el("tr");tr.dataset.g=f.de;
+    tr.appendChild(el("td",null,f.idea));
+    const a=el("td");a.appendChild(el("span","etq",f.de));tr.appendChild(a);
+    const e=el("td");e.appendChild(el("span","estado "+(f.estado==="nueva"?"nueva":f.estado==="aparcada"?"aparcada":""),ESTADOS[f.estado]||f.estado||"Nueva"));tr.appendChild(e);
+    tr.appendChild(el("td",null,f.entro||""));tb.appendChild(tr);
+  });
+  const grupos=["todas",...new Set((B.filas||[]).map(f=>f.de))];
+  grupos.forEach((g,k)=>{const b=el("button",null,g==="todas"?"Todas":g);b.type="button";b.setAttribute("aria-pressed",k?"false":"true");
+    b.addEventListener("click",()=>{$("b-filtros").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+      tb.querySelectorAll("tr").forEach(tr=>tr.style.display=(g==="todas"||tr.dataset.g===g)?"":"none");});
+    $("b-filtros").appendChild(b);});
+}
+
+vistas.forEach(([v,t])=>{const a=el("a",null,t);a.href="#"+v;a.dataset.v=v;$("nav").appendChild(a);});
+if(vistas.length<2)$("nav").hidden=true;
+function verVista(){
+  let h=(location.hash||"").replace("#","");
+  if(!vistas.some(v=>v[0]===h))h=vistas[0]?vistas[0][0]:"";
+  ["mesa","tema","banco"].forEach(v=>$("v-"+v).classList.toggle("activa",v===h));
+  $("nav").querySelectorAll("a").forEach(a=>a.dataset.v===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+}
+const todas=abrir=>document.querySelectorAll(".mapa details").forEach(d=>d.open=abrir);
+$("abre-todo").addEventListener("click",()=>todas(true));
+$("pliega-todo").addEventListener("click",()=>todas(false));
+addEventListener("hashchange",verVista);
+verVista();
+}
+</script>
+</body>
+</html>

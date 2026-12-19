@@ -1,0 +1,141 @@
+{
+ "nota": "La lista única de puertas (diseño de Heimdall, 17 dic). Una puerta nueva se apunta aquí el día que se crea, con su señal y su ritmo en horas; Heimdall la vigila sin tocar su programa. Señales: tarea (tarea de Hermes), archivo (hora del último cambio de un archivo del servidor), imac (señal que manda el iMac en su sello), sello_imac.",
+ "puertas": [
+  {
+   "nombre": "Telegram (Hermes)",
+   "señal": {
+    "archivo": "/opt/data/logs/agent.log*"
+   },
+   "horas": 26
+  },
+  {
+   "nombre": "Tus notas hacia el buzón de capturas",
+   "señal": {
+    "imac": "notas-envio"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Borrar las notas tras el cierre",
+   "señal": {
+    "imac": "notas-borrado"
+   },
+   "horas": 50
+  },
+  {
+   "nombre": "«Para guardar» desde Claude y ChatGPT",
+   "señal": {
+    "tarea": "capturas-recoger"
+   },
+   "horas": 2
+  },
+  {
+   "nombre": "Preparar las capturas",
+   "señal": {
+    "tarea": "capturas-preparar"
+   },
+   "horas": 2
+  },
+  {
+   "nombre": "Copia de tu vault: el Mac la manda",
+   "señal": {
+    "imac": "copia-vault"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Copia de tu vault y tus habilidades: el servidor la recoge",
+   "señal": {
+    "tarea": "vault-cada-hora"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Copia de tus habilidades: el Mac la manda",
+   "señal": {
+    "imac": "copia-skills"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Archivos de vuelta a tu Mac y órdenes",
+   "señal": {
+    "imac": "bandeja"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Encargos a Heimdall, para el vault",
+   "señal": {
+    "imac": "heimdall-encargos"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Ronda de Heimdall en el iMac",
+   "señal": {
+    "sello_imac": true
+   },
+   "horas": 36
+  },
+  {
+   "nombre": "Copia diaria del servidor",
+   "señal": {
+    "tarea": "copia-diaria"
+   },
+   "horas": 26
+  },
+  {
+   "nombre": "Aviso de la mañana",
+   "señal": {
+    "tarea": "aviso-manana"
+   },
+   "horas": 26
+  },
+  {
+   "nombre": "Aviso de reuniones",
+   "señal": {
+    "tarea": "aviso-reunion"
+   },
+   "horas": 2
+  },
+  {
+   "nombre": "Cierre de la tarde",
+   "señal": {
+    "tarea": "cierre-tarde"
+   },
+   "horas": 26
+  },
+  {
+   "nombre": "Sesiones de ALEIX·OS y Heptabase",
+   "señal": {
+    "mcp": [
+     "aleix_os",
+     "heptabase"
+    ]
+   },
+   "horas": 50
+  },
+  {
+   "nombre": "Inventario del Inbox de iCloud (cierre del día)",
+   "señal": {
+    "imac": "archivos-inventario"
+   },
+   "horas": 3
+  },
+  {
+   "nombre": "Mover archivos del Inbox de iCloud tras el cierre",
+   "señal": {
+    "imac": "archivos-mover"
+   },
+   "horas": 50
+  },
+  {
+   "nombre": "Vigilancia del cierre del día (correo, bajas, archivos)",
+   "señal": {
+    "tarea": "cierre-vigilar"
+   },
+   "horas": 26
+  }
+ ]
+}

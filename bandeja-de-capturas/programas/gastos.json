@@ -1,0 +1,8 @@
+{
+ "nota": "Lo que se cobra solo. Heimdall avisa 3 días antes de cada cobro, con la cifra. Una fecha vacía: te la pide el domingo.",
+ "gastos": [
+  {"nombre": "Servidor de Hermes (Hostinger)", "cifra": "19,99 $", "cada": "mes", "proximo": "2027-01-21", "renueva_solo": true},
+  {"nombre": "ChatGPT Plus", "cifra": null, "cada": "mes", "proximo": null, "renueva_solo": true},
+  {"nombre": "Plan de Claude", "cifra": null, "cada": "mes", "proximo": null, "renueva_solo": true}
+ ]
+}

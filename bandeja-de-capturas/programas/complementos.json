@@ -1,0 +1,10 @@
+{
+ "nota": "Complementos (plugins) de Hermes que Heimdall vigila cada noche. Solo avisa; no arregla nada solo. Uno nuevo se apunta aquí el día que se instala.",
+ "registro_gateway": "/opt/data/logs/agent.log*",
+ "complementos": [
+  {"nombre": "voz-sola", "para": "Cuando mandas un audio, Jarvis contesta solo con voz",
+   "archivos": {"/opt/data/plugins/voz-sola/__init__.py": "c95a7a80b7f9a1e6", "/opt/data/plugins/voz-sola/plugin.yaml": "d18da171da9c26f5"},
+   "activo": "voz-sola: activo", "fallo": "voz-sola:.*sin efecto",
+   "si_falla": "Jarvis vuelve a mandarte audio y texto a la vez; no se rompe nada más."}
+ ]
+}

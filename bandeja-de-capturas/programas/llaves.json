@@ -1,0 +1,65 @@
+{
+ "nota": "Inventario de llaves (regla: mínimo permiso, una por agente, cada una aquí). Nunca el valor: solo qué es, dónde vive y qué puede hacer. Heimdall avisa si aparece una llave que no está aquí o falta una que debería estar.",
+ "llaves": [
+  {
+   "nombre": "vault_deploy_key",
+   "donde": "servidor:/opt/data/ssh",
+   "para": "Leer la copia del vault en GitHub",
+   "permiso": "solo lectura"
+  },
+  {
+   "nombre": "skills_deploy_key",
+   "donde": "servidor:/opt/data/ssh",
+   "para": "Leer las habilidades en GitHub",
+   "permiso": "solo lectura"
+  },
+  {
+   "nombre": "bandeja_deploy_key",
+   "donde": "servidor:/opt/data/ssh",
+   "para": "Archivos de vuelta, órdenes y sello al Mac (hermes-bandeja)",
+   "permiso": "escribir solo en hermes-bandeja"
+  },
+  {
+   "nombre": "copia_deploy_key",
+   "donde": "servidor:/opt/data/ssh",
+   "para": "Copia diaria del servidor",
+   "permiso": "escribir solo en su almacén de copia"
+  },
+  {
+   "nombre": "captura:heimdall-imac",
+   "donde": "servidor (huella) e iMac:~/.heimdall/buzon.llave",
+   "para": "Heimdall del iMac contesta encargos y manda su sello",
+   "permiso": "solo añadir al buzón"
+  },
+  {
+   "nombre": "bot Heimdall (Telegram)",
+   "donde": "iMac:~/.heimdall/bot.llave",
+   "para": "Pedir y recoger tu sí, avisos de Heimdall",
+   "permiso": "su propio bot"
+  },
+  {
+   "nombre": "captura:notas",
+   "donde": "servidor (huella) e iMac:~/.hermes-puente/notas.llave",
+   "para": "Tus notas hacia el buzón",
+   "permiso": "solo añadir al buzón"
+  },
+  {
+   "nombre": "captura:chatgpt",
+   "donde": "servidor (huella) y ajustes de ChatGPT",
+   "para": "ChatGPT manda capturas al buzón",
+   "permiso": "solo añadir al buzón"
+  },
+  {
+   "nombre": "captura:claude",
+   "donde": "servidor (huella) y ajustes de Claude",
+   "para": "Claude manda capturas al buzón",
+   "permiso": "solo añadir al buzón"
+  },
+  {
+   "nombre": "Escribir en el vault",
+   "donde": "solo en el iMac (Claude Code de Aleix)",
+   "para": "Heimdall escribe en el vault",
+   "permiso": "el servidor no tiene ninguna"
+  }
+ ]
+}
